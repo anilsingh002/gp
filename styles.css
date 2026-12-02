@@ -404,7 +404,18 @@ ul {
     text-align: center;
     font-size: 0.72rem;
     padding: 6px 16px;
-    gap: 8px;
+    gap: 6px;
+  }
+
+  .topbar-right-group {
+    justify-content: center;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar-sep {
+    display: none;
   }
 }
 
@@ -838,6 +849,14 @@ ul {
   width: 100%;
   height: 100%;
   z-index: 1;
+}
+
+.hero-bg-wrapper picture,
+.executive-image-wrap picture,
+.about-image-wrapper picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .hero-bg-img {
@@ -2678,6 +2697,37 @@ button,
     width: 100%;
   }
 
+  .quiz-step-indicators {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 10px;
+    font-size: 0.72rem;
+  }
+
+  .scorecard-bars {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .results-card {
+    padding: 20px 16px;
+  }
+
+  .results-body-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .sample-report-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .roadmap-preview-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
   /* Forms & Modals */
   .form-row {
     grid-template-columns: 1fr;
@@ -2729,26 +2779,32 @@ button,
   /* Footer on Tablet/Mobile */
   .footer-compact-main {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    text-align: center;
     gap: 16px;
   }
 
   .f-compact-nav {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
     width: 100%;
   }
 
   .f-compact-contact {
     flex-direction: column;
-    align-items: stretch;
+    align-items: center;
     width: 100%;
     gap: 10px;
   }
 
+  .f-contact-sep {
+    display: none;
+  }
+
   .f-compact-contact .btn {
     width: 100%;
+    max-width: 320px;
     justify-content: center;
   }
 
@@ -2791,8 +2847,29 @@ button,
   }
 
   .hero-title {
-    font-size: clamp(1.1rem, 5.1vw, 1.35rem);
-    line-height: 1.22;
+    font-size: clamp(0.95rem, 4.3vw, 1.3rem);
+    line-height: 1.24;
+  }
+
+  .training-card-item {
+    padding: 16px 14px;
+  }
+
+  .t-info h3 {
+    font-size: 1rem;
+  }
+
+  .audits-deliverables-compact,
+  .sample-scorecard-widget {
+    padding: 16px 14px;
+  }
+
+  .modal-header {
+    padding: 14px 16px;
+  }
+
+  .consent-checkbox-label {
+    padding: 10px 12px;
   }
 
   .hero-lead {
@@ -2915,6 +2992,12 @@ button,
   .btn {
     min-height: 42px;
     padding: 9px 16px;
+  }
+}
+
+@media (max-width: 340px) {
+  .hero-title-nowrap {
+    white-space: normal;
   }
 }
 

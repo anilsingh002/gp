@@ -173,13 +173,21 @@
   }
   </script>
 
-  <!-- Google Fonts: Plus Jakarta Sans + Playfair Display + JetBrains Mono -->
+  <!-- Preconnects & Non-Blocking Font Loading -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://formsubmit.co" crossorigin>
+  <link rel="preload" as="image" href="assets/images/hero-lobby-mobile.webp" media="(max-width: 768px)" type="image/webp">
+  <link rel="preload" as="image" href="assets/images/hero-lobby.webp" media="(min-width: 769px)" type="image/webp">
+  <link rel="preload" as="image" href="assets/images/gaurav-portrait.webp" type="image/webp">
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap"
-    rel="stylesheet">
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet">
+  </noscript>
 
   <!-- Main Stylesheet -->
   <link rel="stylesheet" href="styles.css">
@@ -283,7 +291,12 @@
       <!-- Hero Section -->
       <section class="hero-section">
         <div class="hero-bg-wrapper">
-          <img src="assets/images/hero-lobby.jpg" alt="Hotel Lobby" class="hero-bg-img" loading="eager">
+          <picture>
+            <source media="(max-width: 768px)" srcset="assets/images/hero-lobby-mobile.webp" type="image/webp">
+            <source srcset="assets/images/hero-lobby.webp" type="image/webp">
+            <img src="assets/images/hero-lobby.jpg" alt="Hotel Lobby" class="hero-bg-img" width="1280" height="714"
+              loading="eager" fetchpriority="high" decoding="async">
+          </picture>
           <div class="hero-overlay"></div>
           <div class="hero-glow"></div>
         </div>
@@ -329,8 +342,12 @@
             <div class="hero-card-col">
               <div class="hero-executive-card">
                 <div class="executive-image-wrap">
-                  <img src="assets/images/gaurav-portrait.jpg" alt="Gaurav Pandey Principal Advisor"
-                    class="executive-portrait" loading="eager">
+                  <picture>
+                    <source srcset="assets/images/gaurav-portrait.webp" type="image/webp">
+                    <img src="assets/images/gaurav-portrait.jpg" alt="Gaurav Pandey Principal Advisor"
+                      class="executive-portrait" width="764" height="1024" loading="eager" fetchpriority="high"
+                      decoding="async">
+                  </picture>
                 </div>
                 <div class="executive-info" style="padding: 16px 20px; text-align: center;">
                   <h2 class="executive-name"
@@ -352,8 +369,11 @@
           <div class="about-hero-grid">
             <div class="about-portrait-col">
               <div class="about-image-wrapper">
-                <img src="assets/images/quality-audit.jpg" alt="Hospitality Quality Audit" class="about-portrait-img"
-                  loading="lazy">
+                <picture>
+                  <source srcset="assets/images/quality-audit.webp" type="image/webp">
+                  <img src="assets/images/quality-audit.jpg" alt="Hospitality Quality Audit" class="about-portrait-img"
+                    width="1100" height="614" loading="lazy" decoding="async">
+                </picture>
                 <div class="about-experience-badge">
                   <span class="badge-num">24</span>
                   <span class="badge-text">Years of Executive Experience</span>
@@ -578,7 +598,7 @@
                 </div>
 
                 <div class="scorecard-widget-footer"
-                  style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                  style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                   <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">Includes detailed 150+
                     point inspection matrix.</span>
                   <button class="btn btn-outline btn-xs" id="open-sample-report-btn">
@@ -1870,8 +1890,8 @@
             <div class="education-callout-card" style="margin-top: 20px;">
               <div class="edu-callout-content">
                 <div class="edu-crest-icon">
-                  <img src="assets/images/iqa-crest.svg" alt="" class="badge-crest-icon"
-                    style="width: 32px; height: 36px;">
+                  <img src="assets/images/iqa-crest.svg" alt="" class="badge-crest-icon" width="32" height="36"
+                    loading="lazy" decoding="async" style="width: 32px; height: 36px;">
                 </div>
                 <div>
                   <h4 style="font-size: 1.1rem; font-weight: 700; color: var(--hse-navy); margin-bottom: 4px;">
@@ -2275,7 +2295,7 @@
   </div>
 
   <!-- JavaScript File -->
-  <script src="app.js"></script>
+  <script src="app.js" defer></script>
 </body>
 
 </html>
