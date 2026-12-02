@@ -2266,6 +2266,41 @@ ul {
   margin-top: 12px;
 }
 
+.form-consent-group {
+  margin-bottom: 16px;
+}
+
+.consent-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.consent-checkbox-label:hover {
+  border-color: var(--hse-teal);
+}
+
+.consent-checkbox-input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--hse-teal);
+  cursor: pointer;
+}
+
+.consent-checkbox-text {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
 .form-success-card {
   text-align: center;
   padding: 30px 16px;

@@ -814,6 +814,14 @@ function closeModal(modalElem) {
 
 function openContactModalWithPrefill(serviceType, messageText, actionSource = 'Get in Touch') {
   const contactModal = document.getElementById('contact-modal');
+  const form = document.getElementById('consultation-form');
+  const successCard = document.getElementById('form-success-message');
+  const consentCheckbox = document.getElementById('contact-consent');
+
+  if (form) form.style.display = 'block';
+  if (successCard) successCard.style.display = 'none';
+  if (consentCheckbox) consentCheckbox.checked = false;
+
   openModal(contactModal);
 
   // Set action source in hidden input
@@ -851,13 +859,21 @@ function initContactForm() {
   const successCard = document.getElementById('form-success-message');
   const resetBtn = document.getElementById('reset-form-btn');
   const userNameElem = document.getElementById('success-user-name');
+  const emailNoticeElem = document.getElementById('success-email-notice');
   const mailtoBtn = document.getElementById('mailto-direct-btn');
   const submitBtn = document.getElementById('submit-form-btn');
+  const consentCheckbox = document.getElementById('contact-consent');
 
   if (!form) return;
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
+
+    if (consentCheckbox && !consentCheckbox.checked) {
+      consentCheckbox.reportValidity();
+      consentCheckbox.focus();
+      return;
+    }
 
     const name = document.getElementById('contact-name')?.value.trim() || 'Valued Partner';
     const property = document.getElementById('contact-property')?.value.trim() || 'Property';
@@ -873,7 +889,7 @@ function initContactForm() {
       selectedInterests.push(cb.value);
     });
 
-    // 1. Construct prefilled mailto URL to iqahospitalityadvisory@gmail.com
+    // 1. Construct prefilled mailto URL as optional manual fallback on success card
     const mailtoSubject = encodeURIComponent(`[IQA Advisory - ${sourceAction}] ${name} from ${property}`);
     const mailtoBody = encodeURIComponent(
       `IQA HOSPITALITY ADVISORY - CONSULTATION INQUIRY\n` +
@@ -885,7 +901,8 @@ function initContactForm() {
       `Location / Property Type: ${location}\n` +
       `Work Email: ${email}\n` +
       `Phone / WhatsApp: ${phone}\n` +
-      `Areas of Interest: ${selectedInterests.join(', ') || 'General Consultation'}\n\n` +
+      `Areas of Interest: ${selectedInterests.join(', ') || 'General Consultation'}\n` +
+      `Data Processing Consent: Agreed\n\n` +
       `Operational Context & Objectives:\n` +
       `${message}\n\n` +
       `---------------------------------------------------\n` +
@@ -898,17 +915,28 @@ function initContactForm() {
       mailtoBtn.href = mailtoUrl;
     }
 
-    // 2. Visual loading state on button
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = `<span>Sending Notification to iqahospitalityadvisory@gmail.com...</span>`;
+    // 2. Show confirmation immediately so the user gets an instant response
+    if (userNameElem) {
+      userNameElem.textContent = `Thank you, ${name} (${title} at ${property}).`;
+    }
+    if (emailNoticeElem) {
+      emailNoticeElem.innerHTML = `An email notification has been dispatched to <strong>iqahospitalityadvisory@gmail.com</strong>. IQA Hospitality Advisory will review your property context and connect within 24 business hours.`;
     }
 
-    // 3. Asynchronously trigger email to iqahospitalityadvisory@gmail.com via FormSubmit AJAX
+    form.style.display = 'none';
+    if (successCard) successCard.style.display = 'block';
+
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = `<span>Send Consultation Request</span>`;
+    }
+
+    // 3. Dispatch in background with keepalive so slow SMTP handshakes never block the UI
     const payload = {
+      name: name,
+      email: email,
       _subject: `[IQA Advisory - ${sourceAction}] ${name} (${property})`,
       _replyto: email,
-      _cc: 'iqahospitalityadvisory@gmail.com',
       _template: 'table',
       _captcha: 'false',
       'Triggered Button / Action': sourceAction,
@@ -919,45 +947,33 @@ function initContactForm() {
       'Property / Venue': property,
       'Property Type / Location': location,
       'Areas of Interest': selectedInterests.join(', ') || 'General Advisory',
+      'Data Processing Consent': 'Agreed',
       'Operational Context & Objectives': message,
       'Submission Timestamp': new Date().toLocaleString()
     };
 
-    try {
-      await fetch('https://formsubmit.co/ajax/iqahospitalityadvisory@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify(payload)
+    fetch('https://formsubmit.co/ajax/iqahospitalityadvisory@gmail.com', {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success === false || data.success === 'false') {
+          throw new Error(data.message || 'Background delivery pending');
+        }
+        console.log('Consultation email dispatched successfully to iqahospitalityadvisory@gmail.com');
+      })
+      .catch((err) => {
+        console.warn('FormSubmit background notification notice:', err);
+        if (emailNoticeElem && err && err.message && err.message.includes('Activation')) {
+          emailNoticeElem.innerHTML = `${err.message} You can also use <strong>Open in Email Client</strong> below.`;
+        }
       });
-      console.log('Consultation email triggered successfully to iqahospitalityadvisory@gmail.com');
-    } catch (err) {
-      console.warn('FormSubmit background notification error (fallback active):', err);
-    }
-
-    // 4. Also trigger local email client
-    setTimeout(() => {
-      try {
-        window.location.href = mailtoUrl;
-      } catch (e) {
-        console.log('Mail client invocation:', e);
-      }
-    }, 450);
-
-    // 5. Update and show success card
-    if (userNameElem) {
-      userNameElem.textContent = `Thank you, ${name} (${title} at ${property}).`;
-    }
-
-    form.style.display = 'none';
-    if (successCard) successCard.style.display = 'block';
-
-    if (submitBtn) {
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = `<span>Send Consultation Request</span>`;
-    }
   });
 
   if (resetBtn) {
