@@ -179,7 +179,8 @@
   <link rel="preconnect" href="https://formsubmit.co" crossorigin>
   <link rel="preload" as="image" href="assets/images/hero-lobby-mobile.webp" media="(max-width: 768px)" type="image/webp">
   <link rel="preload" as="image" href="assets/images/hero-lobby.webp" media="(min-width: 769px)" type="image/webp">
-  <link rel="preload" as="image" href="assets/images/gaurav-portrait.webp" type="image/webp">
+  <link rel="preload" as="image" href="assets/images/gaurav-portrait.webp" media="(min-width: 769px)" type="image/webp">
+  <link rel="preload" as="style" href="styles.min.css?v=20261202">
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'">
@@ -189,8 +190,8 @@
       rel="stylesheet">
   </noscript>
 
-  <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="styles.css">
+  <!-- Main Stylesheet (Minified) -->
+  <link rel="stylesheet" href="styles.min.css?v=20261202">
 
   <!-- Favicon: Authentic Gold Foil Heraldic Crest -->
   <link rel="icon" type="image/svg+xml" href="assets/images/iqa-crest.svg">
@@ -343,10 +344,10 @@
               <div class="hero-executive-card">
                 <div class="executive-image-wrap">
                   <picture>
+                    <source media="(max-width: 768px)" srcset="assets/images/gaurav-portrait-mobile.webp" type="image/webp">
                     <source srcset="assets/images/gaurav-portrait.webp" type="image/webp">
                     <img src="assets/images/gaurav-portrait.jpg" alt="Gaurav Pandey Principal Advisor"
-                      class="executive-portrait" width="764" height="1024" loading="eager" fetchpriority="high"
-                      decoding="async">
+                      class="executive-portrait" width="764" height="1024" loading="eager" decoding="async">
                   </picture>
                 </div>
                 <div class="executive-info" style="padding: 16px 20px; text-align: center;">
@@ -370,6 +371,7 @@
             <div class="about-portrait-col">
               <div class="about-image-wrapper">
                 <picture>
+                  <source media="(max-width: 768px)" srcset="assets/images/quality-audit-mobile.webp" type="image/webp">
                   <source srcset="assets/images/quality-audit.webp" type="image/webp">
                   <img src="assets/images/quality-audit.jpg" alt="Hospitality Quality Audit" class="about-portrait-img"
                     width="1100" height="614" loading="lazy" decoding="async">
@@ -2294,8 +2296,8 @@
     </div>
   </div>
 
-  <!-- JavaScript File -->
-  <script src="app.js" defer></script>
+  <!-- JavaScript File (Minified & Deferred) -->
+  <script src="app.min.js?v=20261202" defer></script>
 </body>
 
 </html>

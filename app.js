@@ -7,13 +7,17 @@ document.addEventListener('DOMContentLoaded', () => {
   initPageViewSwitcher();
   initHeaderScroll();
   initMobileNavigation();
-  initAnimatedCounters();
   initFrameworkStepper();
-  initAuditScorecard();
   initTrainingSelector();
-  initDiagnosticQuiz();
   initModals();
   initContactForm();
+
+  // Defer offscreen interactive widgets so initial mobile render stays instant
+  const runIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1));
+  runIdle(() => {
+    initAuditScorecard();
+    initDiagnosticQuiz();
+  });
 });
 
 /* ==========================================================================
@@ -56,7 +60,7 @@ function initPageViewSwitcher() {
     }
   };
 
-  function switchView(targetViewId) {
+  function switchView(targetViewId, shouldScroll = true) {
     if (targetViewId === 'diagnostic') {
       targetViewId = 'framework';
       setTimeout(() => {
@@ -99,7 +103,7 @@ function initPageViewSwitcher() {
     });
 
     // Update URL hash without jumping
-    if (window.location.hash !== `#${targetViewId}`) {
+    if (shouldScroll && window.location.hash !== `#${targetViewId}`) {
       history.pushState(null, '', `#${targetViewId}`);
     }
 
@@ -109,12 +113,9 @@ function initPageViewSwitcher() {
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) metaDesc.setAttribute('content', seo.description);
 
-    // Smooth scroll to top of content
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    // Re-trigger counter animation if switched to about view
-    if (targetViewId === 'about') {
-      triggerCounterAnimation();
+    // Smooth scroll to top of content only on user-initiated navigation
+    if (shouldScroll) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 
@@ -137,13 +138,13 @@ function initPageViewSwitcher() {
     });
   }
 
-  // Handle URL hash on load
+  // Handle URL hash on load without triggering scroll animation on boot
   function handleHash() {
     const hash = window.location.hash.replace('#', '').trim();
     if (hash && document.getElementById(`view-${hash}`)) {
-      switchView(hash);
-    } else {
-      switchView('about');
+      switchView(hash, false);
+    } else if (!document.querySelector('.page-view.active')) {
+      switchView('about', false);
     }
   }
 
@@ -165,11 +166,12 @@ function initHeaderScroll() {
   const header = document.getElementById('site-header');
   if (!header) return;
 
+  let isScrolled = false;
   function onScroll() {
-    if (window.scrollY > 20) {
-      header.classList.add('scrolled');
-    } else {
-      header.classList.remove('scrolled');
+    const nextState = window.scrollY > 20;
+    if (nextState !== isScrolled) {
+      isScrolled = nextState;
+      header.classList.toggle('scrolled', isScrolled);
     }
   }
 
@@ -210,52 +212,7 @@ function initMobileNavigation() {
 
 
 /* ==========================================================================
-   4. ANIMATED NUMBERS COUNTER
-   ========================================================================== */
-let countersAnimated = false;
-function triggerCounterAnimation() {
-  const counters = document.querySelectorAll('.counter');
-  if (countersAnimated) return;
-  countersAnimated = true;
-
-  counters.forEach(counter => {
-    const target = +counter.getAttribute('data-target');
-    const duration = 1600;
-    const stepTime = 20;
-    const steps = duration / stepTime;
-    const increment = target / steps;
-    let current = 0;
-
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= target) {
-        counter.textContent = target.toLocaleString();
-        clearInterval(timer);
-      } else {
-        counter.textContent = Math.floor(current).toLocaleString();
-      }
-    }, stepTime);
-  });
-}
-
-function initAnimatedCounters() {
-  const metricsSection = document.querySelector('.hero-metrics');
-  if (!metricsSection) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        triggerCounterAnimation();
-      }
-    });
-  }, { threshold: 0.3 });
-
-  observer.observe(metricsSection);
-}
-
-
-/* ==========================================================================
-   5. 5-STEP CONSULTING FRAMEWORK STEPPER
+   4. 5-STEP CONSULTING FRAMEWORK STEPPER
    ========================================================================== */
 function initFrameworkStepper() {
   const stepBtns = document.querySelectorAll('.step-nav-btn');
@@ -370,106 +327,8 @@ function initAuditScorecard() {
 
 
 /* ==========================================================================
-   7. TRAINING PROGRAM SELECTOR & DEEP DIVE
+   6. TRAINING PROGRAM ACCORDION & INQUIRY TRIGGERS
    ========================================================================== */
-const trainingProgramsData = {
-  'service-excellence': {
-    badge: 'Frontline & Guest Contact Teams',
-    title: 'Service Excellence & Guest Journey Mastery',
-    duration: '1 to 2 Days Interactive Workshop',
-    desc: 'Empowering service teams with intuitive guest anticipation, refined verbal etiquette, empathetic body language, and signature brand storytelling.',
-    outcomes: [
-      'Mastering first-impression psychology and refined greeting standards',
-      'Reading unstated guest cues, micro-expressions, and preferences',
-      'Elevating sequence of service from mechanical tasks to memorable moments',
-      'Personal empowerment standards for instant issue de-escalation'
-    ]
-  },
-  'hospitality-leadership': {
-    badge: 'Department Heads & Senior Managers',
-    title: 'Hospitality Leadership & Strategic Agility',
-    duration: '2-Day Executive Masterclass',
-    desc: 'Developing visionary operational leaders capable of breaking departmental silos, optimizing labor productivity, and sustaining rigorous service culture.',
-    outcomes: [
-      'Strategic tea modelling and operational cost control without guest compromise',
-      'Cross-departmental collaboration between F&B, Rooms, and Sales',
-      'Transformational coaching techniques for high-retention teams',
-      'Designing self-sustaining quality inspection routines'
-    ]
-  },
-  'supervisory-excellence': {
-    badge: 'Shift Supervisors & Assistant Managers',
-    title: 'Supervisory Excellence: The Floor Leadership Bridge',
-    duration: '2-Day Intensive Coaching',
-    desc: 'Targeting the most critical operational layer. Equipping shift leads with daily floor briefing mastery, on-the-spot feedback skills, and standard enforcement.',
-    outcomes: [
-      'Conducting impactful, energized 10-minute daily pre-shift briefings',
-      'The art of "Praise in Public, Coach in Private" floor correction',
-      'Shift handover discipline and logbook accuracy',
-      'Handling sudden peak volume surges and queue management'
-    ]
-  },
-  'guest-recovery': {
-    badge: 'All Guest-Facing Hospitality Staff',
-    title: 'Guest Experience & High-Impact Service Recovery',
-    duration: '1-Day Intensive Workshop',
-    desc: 'Turning guest friction into lifelong brand advocacy through structured recovery frameworks, emotional empathy, and empowered problem resolution.',
-    outcomes: [
-      'The HEAR Framework (Hear, Empathize, Acknowledge, Resolve)',
-      'Frontline financial empowerment thresholds for instant amenities',
-      'Documenting and analyzing incident patterns to prevent recurrence',
-      'Overcoming personal defensiveness during heated guest confrontations'
-    ]
-  },
-  'fnb-excellence': {
-    badge: 'Restaurant, Bar & Banquet Service Staff',
-    title: 'F&B Service Excellence & Dining Choreography',
-    duration: '2-Day Floor Workshop',
-    desc: 'Refining fine-dining etiquette, beverage upselling with grace, kitchen pass communication, and smooth table pacing during peak seatings.',
-    outcomes: [
-      'Precision sequence of service: table greeting, order pacing, clearing etiquette',
-      'Consultative menu pairing and unobtrusive upselling techniques',
-      'Kitchen pass coordination: expediting speed and order accuracy'
-    ]
-  },
-  'train-the-trainer': {
-    badge: 'Departmental Trainers & Quality Champions',
-    title: 'Train-the-Trainer: Sustainable In-House Capability',
-    duration: '3-Day Certification Program',
-    desc: 'Equipping internal champions to design, deliver, and evaluate micro-training sessions, ensuring operational standards live perpetually.',
-    outcomes: [
-      'Adult learning theory simplified for fast-paced hospitality teams',
-      'Designing engaging 15-minute standard refresher modules',
-      'Job Breakdown Sheets (JBS) and 4-step skill instruction methodology',
-      'Evaluating training ROI through measurable floor audit scoring'
-    ]
-  },
-  'manager-development': {
-    badge: 'Assistant Managers & Operations Leads',
-    title: 'Manager Development: Operational Agility & Ownership',
-    duration: '2-Day Practical Module',
-    desc: 'Transitioning operational supervisors into confident managers with sharp problem-solving capabilities, roster planning, and KPI ownership.',
-    outcomes: [
-      'Effective delegation, time management, and floor oversight',
-      'Conducting constructive 1-on-1 performance and disciplinary reviews',
-      'Smart shift scheduling aligned with revenue and occupancy forecasts',
-      'Team morale management and reducing early-stage turnover'
-    ]
-  },
-  'custom-programmes': {
-    badge: 'Tailored to Specific Property Requirements',
-    title: 'Custom Modular Programmes (Audit-Based Design)',
-    duration: 'Custom Schedule / Modular Rollout',
-    desc: 'Bespoke curricula created directly from your independent quality audit findings, pre-opening countdown milestones, or repositioning objectives.',
-    outcomes: [
-      'Targeting specific audited vulnerabilities with zero wasted generic content',
-      'Modular workshops designed around property shift schedules',
-      'Combined floor coaching with classroom roleplay simulation',
-      'Post-training verification re-audit to measure exact KPI uplift'
-    ]
-  }
-};
-
 function initTrainingSelector() {
   const trainingItems = document.querySelectorAll('.training-card-item');
   if (!trainingItems.length) return;

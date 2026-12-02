@@ -2577,6 +2577,26 @@ button,
   
 .site-header {
     height: 62px;
+    background-color: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .hero-section::after,
+  .hero-glow {
+    display: none;
+  }
+
+  .hero-bg-img {
+    filter: none;
+  }
+
+  .hero-metrics,
+  .page-hero-metric-pill,
+  .diagnostic-wrapper,
+  .modal-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .header-logo-img {
